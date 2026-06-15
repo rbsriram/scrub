@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "scrub-image"
+version = "0.1.0"
+description = "Local-only CLI that makes an image or PDF safer to share: strips metadata and black-boxes PII found in the pixels. No network calls, ever."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10,<3.13"
+authors = [{ name = "The scrub authors" }]
+keywords = ["privacy", "pii", "redaction", "exif", "metadata", "ocr", "presidio"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Multimedia :: Graphics",
+]
+dependencies = [
+    "pillow==11.3.0",
+    "pytesseract==0.3.13",
+    "presidio-analyzer==2.2.360",
+    "spacy==3.8.7",
+    # spacy imports click via typer, but typer>=0.17 stopped depending on it.
+    "click==8.4.1",
+]
+
+[project.optional-dependencies]
+pdf = [
+    # Rasterizes PDF pages to images so they can be OCR'd and redacted.
+    "pymupdf>=1.24",
+]
+vision = [
+    # Face detection (Haar cascade) and a fallback QR/barcode detector.
+    "opencv-python-headless>=4.8",
+    # zbar-based QR/barcode reader; handles dense codes (Aadhaar Secure QR).
+    # Needs the zbar system lib: `brew install zbar` / `apt install libzbar0`.
+    "pyzbar>=0.1.9",
+]
+dev = [
+    "pytest==8.4.1",
+    "pymupdf>=1.24",
+    "opencv-python-headless>=4.8",
+    "pyzbar>=0.1.9",
+]
+
+[project.urls]
+Homepage = "https://github.com/rbsriram/scrub"
+Issues = "https://github.com/rbsriram/scrub/issues"
+
+[project.scripts]
+scrub = "scrub.cli:main"
+scrub-ui = "scrub.ui:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scrub"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
